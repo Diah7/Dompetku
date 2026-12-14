@@ -25,7 +25,6 @@ class DbHelper {
     );
   }
 
-  // Dipakai kalau database dibuat dari nol (pemasang baru)
   Future _buatTabel(Database db, int version) async {
     await db.execute('''
       CREATE TABLE transaksi (
@@ -39,7 +38,6 @@ class DbHelper {
     ''');
   }
 
-  // Dipakai kalau database lama (versi 1) dibuka oleh aplikasi versi baru
   Future _migrasi(Database db, int versiLama, int versiBaru) async {
     if (versiLama < 2) {
       await db.execute(
@@ -81,5 +79,38 @@ class DbHelper {
       FROM transaksi
     ''');
     return (hasil.first['saldo'] as num).toInt();
+  }
+
+  // Rekap satu bulan: total pemasukan dan pengeluaran
+  Future<Map<String, int>> rekapBulan(int tahun, int bulan) async {
+    final db = await database;
+    final awal = DateTime(tahun, bulan, 1).toIso8601String();
+    final akhir = DateTime(tahun, bulan + 1, 1).toIso8601String();
+    final hasil = await db.rawQuery('''
+      SELECT
+        COALESCE(SUM(CASE WHEN jenis = 'pemasukan' THEN jumlah ELSE 0 END), 0) AS masuk,
+        COALESCE(SUM(CASE WHEN jenis = 'pengeluaran' THEN jumlah ELSE 0 END), 0) AS keluar
+      FROM transaksi
+      WHERE tanggal >= ? AND tanggal < ?
+    ''', [awal, akhir]);
+    return {
+      'masuk': (hasil.first['masuk'] as num).toInt(),
+      'keluar': (hasil.first['keluar'] as num).toInt(),
+    };
+  }
+
+  // Pengeluaran satu bulan, dikelompokkan per kategori (terbesar di atas)
+  Future<List<Map<String, Object?>>> pengeluaranPerKategori(
+      int tahun, int bulan) async {
+    final db = await database;
+    final awal = DateTime(tahun, bulan, 1).toIso8601String();
+    final akhir = DateTime(tahun, bulan + 1, 1).toIso8601String();
+    return await db.rawQuery('''
+      SELECT kategori, SUM(jumlah) AS total
+      FROM transaksi
+      WHERE jenis = 'pengeluaran' AND tanggal >= ? AND tanggal < ?
+      GROUP BY kategori
+      ORDER BY total DESC
+    ''', [awal, akhir]);
   }
 }
