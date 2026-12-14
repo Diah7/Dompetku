@@ -1,4 +1,6 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+
 import '../database/db_helper.dart';
 
 class RekapBulananScreen extends StatefulWidget {
@@ -15,8 +17,29 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
   List<Map<String, Object?>> _perKategori = [];
 
   static const _namaBulan = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+
+  static const _warna = [
+    Colors.teal,
+    Colors.orange,
+    Colors.indigo,
+    Colors.pink,
+    Colors.amber,
+    Colors.brown,
+    Colors.cyan,
+    Colors.purple,
   ];
 
   @override
@@ -29,8 +52,10 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
 
   Future<void> _muatData() async {
     final rekap = await DbHelper.instance.rekapBulan(_bulan.year, _bulan.month);
-    final kategori =
-        await DbHelper.instance.pengeluaranPerKategori(_bulan.year, _bulan.month);
+    final kategori = await DbHelper.instance.pengeluaranPerKategori(
+      _bulan.year,
+      _bulan.month,
+    );
     if (!mounted) return;
     setState(() {
       _masuk = rekap['masuk'] ?? 0;
@@ -56,6 +81,8 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
     return '${angka < 0 ? '-' : ''}Rp $hasil';
   }
 
+  Color _warnaKe(int index) => _warna[index % _warna.length];
+
   @override
   Widget build(BuildContext context) {
     final selisih = _masuk - _keluar;
@@ -64,7 +91,6 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Pemilih bulan
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -74,7 +100,10 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
               ),
               Text(
                 '${_namaBulan[_bulan.month - 1]} ${_bulan.year}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
@@ -83,7 +112,6 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          // Ringkasan
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -93,8 +121,11 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
                   const SizedBox(height: 8),
                   _baris('Pengeluaran', _rupiah(_keluar), Colors.red),
                   const Divider(height: 24),
-                  _baris('Selisih', _rupiah(selisih),
-                      selisih >= 0 ? Colors.green : Colors.red),
+                  _baris(
+                    'Selisih',
+                    _rupiah(selisih),
+                    selisih >= 0 ? Colors.green : Colors.red,
+                  ),
                 ],
               ),
             ),
@@ -110,28 +141,57 @@ class _RekapBulananScreenState extends State<RekapBulananScreen> {
               padding: EdgeInsets.all(24),
               child: Center(child: Text('Belum ada pengeluaran bulan ini')),
             )
-          else
-            ..._perKategori.map((k) {
-              final total = (k['total'] as num).toInt();
-              final persen = _keluar == 0 ? 0.0 : total / _keluar;
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(k['kategori'] as String),
-                        Text('${_rupiah(total)} (${(persen * 100).round()}%)'),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    LinearProgressIndicator(value: persen),
+          else ...[
+            SizedBox(
+              height: 220,
+              child: PieChart(
+                PieChartData(
+                  sectionsSpace: 2,
+                  centerSpaceRadius: 50,
+                  sections: [
+                    for (int i = 0; i < _perKategori.length; i++)
+                      PieChartSectionData(
+                        value: (_perKategori[i]['total'] as num).toDouble(),
+                        color: _warnaKe(i),
+                        radius: 55,
+                        title:
+                            '${((_perKategori[i]['total'] as num) / _keluar * 100).round()}%',
+                        titleStyle: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                   ],
                 ),
-              );
-            }),
+              ),
+            ),
+            const SizedBox(height: 16),
+            for (int i = 0; i < _perKategori.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: _warnaKe(i),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(_perKategori[i]['kategori'] as String),
+                    ),
+                    Text(
+                      _rupiah((_perKategori[i]['total'] as num).toInt()),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
