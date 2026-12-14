@@ -1,17 +1,27 @@
-# dompetku
+# DompetKu
 
-A new Flutter project.
+Aplikasi Android pencatat keuangan pribadi, dibuat dengan Flutter, Dart, dan SQLite.
 
-## Getting Started
+## Fitur
 
-This project is a starting point for a Flutter application.
+**Versi 1 (selesai)**
+- Tambah, lihat, ubah, dan hapus transaksi
+- Total saldo otomatis (pemasukan dikurangi pengeluaran)
+- Data tersimpan permanen di perangkat (SQLite)
 
-A few resources to get you started if this is your first Flutter project:
+**Rencana**
+- Versi 2: kategori dan rekap bulanan
+- Versi 3: grafik pengeluaran
+- Versi 4: ekspor CSV/Excel
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Teknologi
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Flutter dan Dart
+- SQLite (paket `sqflite`)
+
+## Cara menjalankan
+
+1. Pasang Flutter SDK dan Android Studio
+2. Clone repositori ini
+3. Jalankan `flutter pub get`
+4. Hubungkan HP Android (USB debugging), lalu jalankan `flutter run`
