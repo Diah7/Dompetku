@@ -137,7 +137,9 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                             color: masuk ? Colors.green : Colors.red,
                           ),
                           title: Text(t.keterangan),
-                          subtitle: Text(_tanggal(t.tanggal)),
+                          subtitle: Text(
+                            '${t.kategori} • ${_tanggal(t.tanggal)}',
+                          ),
                           trailing: Text(
                             '${masuk ? '+' : '-'}${_rupiah(t.jumlah)}',
                             style: TextStyle(

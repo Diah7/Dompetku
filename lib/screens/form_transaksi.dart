@@ -2,6 +2,16 @@ import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
 import '../models/transaksi.dart';
 
+const kategoriPemasukan = ['Gaji', 'Bonus', 'Lainnya'];
+const kategoriPengeluaran = [
+  'Makan',
+  'Transportasi',
+  'Belanja',
+  'Tagihan',
+  'Hiburan',
+  'Lainnya',
+];
+
 class FormTransaksiScreen extends StatefulWidget {
   // Kalau diisi, form masuk mode ubah. Kalau kosong, mode tambah.
   final Transaksi? transaksi;
@@ -17,9 +27,13 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
   late final TextEditingController _keteranganCtrl;
   late final TextEditingController _jumlahCtrl;
   late String _jenis;
+  late String _kategori;
   late DateTime _tanggal;
 
   bool get _modeUbah => widget.transaksi != null;
+
+  List<String> get _daftarKategori =>
+      _jenis == 'pemasukan' ? kategoriPemasukan : kategoriPengeluaran;
 
   @override
   void initState() {
@@ -29,6 +43,9 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
     _jumlahCtrl = TextEditingController(text: t?.jumlah.toString() ?? '');
     _jenis = t?.jenis ?? 'pengeluaran';
     _tanggal = t?.tanggal ?? DateTime.now();
+    _kategori = t?.kategori ?? 'Lainnya';
+    // Kalau kategori lama tidak ada di daftar, pakai 'Lainnya'
+    if (!_daftarKategori.contains(_kategori)) _kategori = 'Lainnya';
   }
 
   @override
@@ -54,6 +71,7 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
       id: widget.transaksi?.id,
       tanggal: _tanggal,
       jenis: _jenis,
+      kategori: _kategori,
       keterangan: _keteranganCtrl.text.trim(),
       jumlah: int.parse(_jumlahCtrl.text.trim()),
     );
@@ -83,7 +101,24 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
                 ButtonSegment(value: 'pengeluaran', label: Text('Pengeluaran')),
               ],
               selected: {_jenis},
-              onSelectionChanged: (s) => setState(() => _jenis = s.first),
+              onSelectionChanged: (s) => setState(() {
+                _jenis = s.first;
+                // Ganti kategori kalau tidak cocok dengan jenis baru
+                if (!_daftarKategori.contains(_kategori)) _kategori = 'Lainnya';
+              }),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              key: ValueKey(_jenis),
+              initialValue: _kategori,
+              decoration: const InputDecoration(
+                labelText: 'Kategori',
+                border: OutlineInputBorder(),
+              ),
+              items: _daftarKategori
+                  .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                  .toList(),
+              onChanged: (v) => setState(() => _kategori = v ?? 'Lainnya'),
             ),
             const SizedBox(height: 16),
             TextFormField(

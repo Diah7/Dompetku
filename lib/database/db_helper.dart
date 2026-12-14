@@ -1,6 +1,5 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
-
 import '../models/transaksi.dart';
 
 class DbHelper {
@@ -9,7 +8,6 @@ class DbHelper {
 
   DbHelper._init();
 
-  // Membuka database (dibuat otomatis kalau belum ada)
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDb('dompetku.db');
@@ -19,36 +17,48 @@ class DbHelper {
   Future<Database> _initDb(String namaFile) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, namaFile);
-    return await openDatabase(path, version: 1, onCreate: _buatTabel);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _buatTabel,
+      onUpgrade: _migrasi,
+    );
   }
 
-  // Membuat tabel transaksi
+  // Dipakai kalau database dibuat dari nol (pemasang baru)
   Future _buatTabel(Database db, int version) async {
     await db.execute('''
       CREATE TABLE transaksi (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         tanggal TEXT NOT NULL,
         jenis TEXT NOT NULL,
+        kategori TEXT NOT NULL DEFAULT 'Lainnya',
         keterangan TEXT NOT NULL,
         jumlah INTEGER NOT NULL
       )
     ''');
   }
 
-  // Tambah transaksi
+  // Dipakai kalau database lama (versi 1) dibuka oleh aplikasi versi baru
+  Future _migrasi(Database db, int versiLama, int versiBaru) async {
+    if (versiLama < 2) {
+      await db.execute(
+        "ALTER TABLE transaksi ADD COLUMN kategori TEXT NOT NULL DEFAULT 'Lainnya'",
+      );
+    }
+  }
+
   Future<int> tambah(Transaksi t) async {
     final db = await database;
     return await db.insert('transaksi', t.toMap());
   }
 
-  // Ambil semua transaksi (terbaru di atas)
   Future<List<Transaksi>> semua() async {
     final db = await database;
     final hasil = await db.query('transaksi', orderBy: 'tanggal DESC, id DESC');
     return hasil.map((m) => Transaksi.fromMap(m)).toList();
   }
 
-  // Ubah transaksi
   Future<int> ubah(Transaksi t) async {
     final db = await database;
     return await db.update(
@@ -59,13 +69,11 @@ class DbHelper {
     );
   }
 
-  // Hapus transaksi
   Future<int> hapus(int id) async {
     final db = await database;
     return await db.delete('transaksi', where: 'id = ?', whereArgs: [id]);
   }
 
-  // Hitung total saldo (pemasukan dikurangi pengeluaran)
   Future<int> saldo() async {
     final db = await database;
     final hasil = await db.rawQuery('''
