@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-
 import '../database/db_helper.dart';
 import '../models/transaksi.dart';
 import 'form_transaksi.dart';
+import 'rekap_bulanan.dart';
 
 class DaftarTransaksiScreen extends StatefulWidget {
   const DaftarTransaksiScreen({super.key});
@@ -86,7 +86,19 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('DompetKu')),
+      appBar: AppBar(
+        title: const Text('DompetKu'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.bar_chart),
+            tooltip: 'Rekap bulanan',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const RekapBulananScreen()),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Container(
@@ -137,9 +149,7 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                             color: masuk ? Colors.green : Colors.red,
                           ),
                           title: Text(t.keterangan),
-                          subtitle: Text(
-                            '${t.kategori} • ${_tanggal(t.tanggal)}',
-                          ),
+                          subtitle: Text('${t.kategori} • ${_tanggal(t.tanggal)}'),
                           trailing: Text(
                             '${masuk ? '+' : '-'}${_rupiah(t.jumlah)}',
                             style: TextStyle(
