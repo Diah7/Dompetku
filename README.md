@@ -9,15 +9,21 @@ Aplikasi Android pencatat keuangan pribadi, dibuat dengan Flutter, Dart, dan SQL
 - Total saldo otomatis (pemasukan dikurangi pengeluaran)
 - Data tersimpan permanen di perangkat (SQLite)
 
+**Versi 2 (selesai)**
+- Kategori untuk setiap transaksi
+- Rekap bulanan: pemasukan, pengeluaran, selisih, dan pengeluaran per kategori
+
+**Versi 3 (selesai)**
+- Grafik lingkaran pengeluaran per kategori
+
 **Rencana**
-- Versi 2: kategori dan rekap bulanan
-- Versi 3: grafik pengeluaran
 - Versi 4: ekspor CSV/Excel
 
 ## Teknologi
 
 - Flutter dan Dart
 - SQLite (paket `sqflite`)
+- Grafik (paket `fl_chart`)
 
 ## Cara menjalankan
 
