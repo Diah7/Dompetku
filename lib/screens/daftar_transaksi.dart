@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
 import '../models/transaksi.dart';
+import '../services/ekspor_csv.dart';
 import 'form_transaksi.dart';
 import 'rekap_bulanan.dart';
 
@@ -90,6 +91,11 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
         title: const Text('DompetKu'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.file_download),
+            tooltip: 'Ekspor CSV',
+            onPressed: () => EksporCsv.bagikan(),
+          ),
+          IconButton(
             icon: const Icon(Icons.bar_chart),
             tooltip: 'Rekap bulanan',
             onPressed: () => Navigator.push(
@@ -149,7 +155,8 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                             color: masuk ? Colors.green : Colors.red,
                           ),
                           title: Text(t.keterangan),
-                          subtitle: Text('${t.kategori} • ${_tanggal(t.tanggal)}'),
+                          subtitle:
+                              Text('${t.kategori} • ${_tanggal(t.tanggal)}'),
                           trailing: Text(
                             '${masuk ? '+' : '-'}${_rupiah(t.jumlah)}',
                             style: TextStyle(
