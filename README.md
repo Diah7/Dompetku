@@ -10,6 +10,10 @@ Aplikasi Android pencatat keuangan pribadi, dibuat dengan Flutter, Dart, dan SQL
   <img src="screenshots/rekap.jpg" width="250" alt="Rekap bulanan">
 </p>
 
+## Unduh
+
+Unduh APK terbaru di halaman [Releases](https://github.com/Diah7/Dompetku/releases).
+
 ## Fitur
 
 **Versi 1 (selesai)**
