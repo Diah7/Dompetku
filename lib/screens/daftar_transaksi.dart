@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
 import '../models/transaksi.dart';
 import '../services/ekspor_csv.dart';
+import '../tema.dart';
 import 'form_transaksi.dart';
 import 'rekap_bulanan.dart';
 
@@ -15,6 +16,8 @@ class DaftarTransaksiScreen extends StatefulWidget {
 class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
   List<Transaksi> _daftar = [];
   int _saldo = 0;
+  int _masuk = 0;
+  int _keluar = 0;
 
   @override
   void initState() {
@@ -23,16 +26,20 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
   }
 
   Future<void> _muatData() async {
+    final sekarang = DateTime.now();
     final data = await DbHelper.instance.semua();
     final saldo = await DbHelper.instance.saldo();
+    final rekap =
+        await DbHelper.instance.rekapBulan(sekarang.year, sekarang.month);
     if (!mounted) return;
     setState(() {
       _daftar = data;
       _saldo = saldo;
+      _masuk = rekap['masuk'] ?? 0;
+      _keluar = rekap['keluar'] ?? 0;
     });
   }
 
-  // Buka form: kosong (tambah) atau terisi (ubah)
   Future<void> _bukaForm([Transaksi? t]) async {
     final berhasil = await Navigator.push<bool>(
       context,
@@ -41,7 +48,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
     if (berhasil == true) _muatData();
   }
 
-  // Hapus transaksi, lalu muat ulang data
   Future<void> _hapus(Transaksi t) async {
     await DbHelper.instance.hapus(t.id!);
     _muatData();
@@ -50,7 +56,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
         .showSnackBar(SnackBar(content: Text('"${t.keterangan}" dihapus')));
   }
 
-  // Tanya dulu sebelum menghapus
   Future<bool> _konfirmasiHapus(Transaksi t) async {
     final hasil = await showDialog<bool>(
       context: context,
@@ -84,6 +89,99 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
 
   String _tanggal(DateTime t) => '${t.day}/${t.month}/${t.year}';
 
+  Widget _lingkaran(double ukuran, Color warna) {
+    return Container(
+      width: ukuran,
+      height: ukuran,
+      decoration: BoxDecoration(color: warna, shape: BoxShape.circle),
+    );
+  }
+
+  Widget _kotakRingkasan(String label, int nilai, Color warnaNilai) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0x26FFFFFF),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _rupiah(nilai),
+              style: TextStyle(
+                color: warnaNilai,
+                fontWeight: FontWeight.w700,
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _kartuSaldo() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Tema.utama,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -30,
+            top: -30,
+            child: _lingkaran(130, const Color(0x33FFC857)),
+          ),
+          Positioned(
+            right: 50,
+            bottom: -45,
+            child: _lingkaran(90, const Color(0x1FFFFFFF)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Total saldo',
+                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _rupiah(_saldo),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    _kotakRingkasan('Masuk bulan ini', _masuk, Tema.mint),
+                    const SizedBox(width: 10),
+                    _kotakRingkasan(
+                        'Keluar bulan ini', _keluar, Tema.koralMuda),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,12 +189,12 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
         title: const Text('DompetKu'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.file_download),
+            icon: const Icon(Icons.file_download_outlined),
             tooltip: 'Ekspor CSV',
             onPressed: () => EksporCsv.bagikan(),
           ),
           IconButton(
-            icon: const Icon(Icons.bar_chart),
+            icon: const Icon(Icons.bar_chart_rounded),
             tooltip: 'Rekap bulanan',
             onPressed: () => Navigator.push(
               context,
@@ -107,33 +205,12 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Total Saldo'),
-                const SizedBox(height: 8),
-                Text(
-                  _rupiah(_saldo),
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          _kartuSaldo(),
           Expanded(
             child: _daftar.isEmpty
                 ? const Center(child: Text('Belum ada transaksi'))
                 : ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 90),
                     itemCount: _daftar.length,
                     itemBuilder: (context, index) {
                       final t = _daftar[index];
@@ -142,7 +219,7 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                         key: ValueKey(t.id),
                         direction: DismissDirection.endToStart,
                         background: Container(
-                          color: Colors.red,
+                          color: Tema.koral,
                           alignment: Alignment.centerRight,
                           padding: const EdgeInsets.only(right: 20),
                           child: const Icon(Icons.delete, color: Colors.white),
@@ -150,9 +227,14 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                         confirmDismiss: (_) => _konfirmasiHapus(t),
                         onDismissed: (_) => _hapus(t),
                         child: ListTile(
-                          leading: Icon(
-                            masuk ? Icons.arrow_downward : Icons.arrow_upward,
-                            color: masuk ? Colors.green : Colors.red,
+                        leading: CircleAvatar(
+                        backgroundColor:
+                        Tema.warnaKategori(t.kategori).withAlpha(40),
+                         child: Icon(
+                          Tema.ikonKategori(t.kategori),
+                          color: Tema.warnaKategori(t.kategori),
+                          size: 22,
+                            ),
                           ),
                           title: Text(t.keterangan),
                           subtitle:
@@ -160,7 +242,7 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                           trailing: Text(
                             '${masuk ? '+' : '-'}${_rupiah(t.jumlah)}',
                             style: TextStyle(
-                              color: masuk ? Colors.green : Colors.red,
+                              color: masuk ? Tema.utama : Tema.koral,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
