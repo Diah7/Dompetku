@@ -2,6 +2,14 @@
 
 Aplikasi Android pencatat keuangan pribadi, dibuat dengan Flutter, Dart, dan SQLite.
 
+## Tampilan
+
+<p align="center">
+  <img src="screenshots/utama.jpg" width="250" alt="Halaman utama">
+  <img src="screenshots/form.jpg" width="250" alt="Form tambah transaksi">
+  <img src="screenshots/rekap.jpg" width="250" alt="Rekap bulanan">
+</p>
+
 ## Fitur
 
 **Versi 1 (selesai)**
