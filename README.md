@@ -16,14 +16,15 @@ Aplikasi Android pencatat keuangan pribadi, dibuat dengan Flutter, Dart, dan SQL
 **Versi 3 (selesai)**
 - Grafik lingkaran pengeluaran per kategori
 
-**Rencana**
-- Versi 4: ekspor CSV/Excel
+**Versi 4 (selesai)**
+- Ekspor transaksi ke CSV yang bisa dibuka di Excel dan dibagikan lewat WhatsApp, email, atau Drive
 
 ## Teknologi
 
 - Flutter dan Dart
 - SQLite (paket `sqflite`)
 - Grafik (paket `fl_chart`)
+- Ekspor dan berbagi file (paket `share_plus` dan `path_provider`)
 
 ## Cara menjalankan
 
