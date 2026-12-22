@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../database/db_helper.dart';
 import '../models/transaksi.dart';
+import '../services/input_ribuan.dart';
 
 const kategoriPemasukan = ['Gaji', 'Bonus', 'Lainnya'];
 const kategoriPengeluaran = [
@@ -40,11 +42,12 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
     super.initState();
     final t = widget.transaksi;
     _keteranganCtrl = TextEditingController(text: t?.keterangan ?? '');
-    _jumlahCtrl = TextEditingController(text: t?.jumlah.toString() ?? '');
+    _jumlahCtrl = TextEditingController(
+      text: t == null ? '' : RibuanFormatter.format(t.jumlah),
+    );
     _jenis = t?.jenis ?? 'pengeluaran';
     _tanggal = t?.tanggal ?? DateTime.now();
     _kategori = t?.kategori ?? 'Lainnya';
-    // Kalau kategori lama tidak ada di daftar, pakai 'Lainnya'
     if (!_daftarKategori.contains(_kategori)) _kategori = 'Lainnya';
   }
 
@@ -73,7 +76,7 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
       jenis: _jenis,
       kategori: _kategori,
       keterangan: _keteranganCtrl.text.trim(),
-      jumlah: int.parse(_jumlahCtrl.text.trim()),
+      jumlah: RibuanFormatter.baca(_jumlahCtrl.text)!,
     );
     if (_modeUbah) {
       await DbHelper.instance.ubah(data);
@@ -103,7 +106,6 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
               selected: {_jenis},
               onSelectionChanged: (s) => setState(() {
                 _jenis = s.first;
-                // Ganti kategori kalau tidak cocok dengan jenis baru
                 if (!_daftarKategori.contains(_kategori)) _kategori = 'Lainnya';
               }),
             ),
@@ -134,12 +136,17 @@ class _FormTransaksiScreenState extends State<FormTransaksiScreen> {
             TextFormField(
               controller: _jumlahCtrl,
               keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                RibuanFormatter(),
+              ],
               decoration: const InputDecoration(
                 labelText: 'Jumlah (Rp)',
+                prefixText: 'Rp ',
                 border: OutlineInputBorder(),
               ),
               validator: (v) {
-                final n = int.tryParse((v ?? '').trim());
+                final n = RibuanFormatter.baca(v ?? '');
                 if (n == null || n <= 0) return 'Isi jumlah dengan angka';
                 return null;
               },
