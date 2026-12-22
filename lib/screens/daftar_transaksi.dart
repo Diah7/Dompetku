@@ -3,6 +3,7 @@ import '../database/db_helper.dart';
 import '../models/transaksi.dart';
 import '../services/ekspor_csv.dart';
 import '../tema.dart';
+import 'anggaran.dart';
 import 'form_transaksi.dart';
 import 'rekap_bulanan.dart';
 
@@ -44,7 +45,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
       _saldo = saldo;
       _masuk = rekap['masuk'] ?? 0;
       _keluar = rekap['keluar'] ?? 0;
-      // Kalau bulan yang dipilih sudah tidak punya transaksi, kembali ke semua
       if (_bulanDipilih != null && !_daftarBulan.contains(_bulanDipilih)) {
         _bulanDipilih = null;
       }
@@ -58,7 +58,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
     return '${_namaBulan[int.parse(bagian[1]) - 1]} ${bagian[0]}';
   }
 
-  // Bulan-bulan yang punya transaksi (terbaru di atas)
   List<String> get _daftarBulan {
     final hasil = <String>{};
     for (final t in _daftar) {
@@ -67,7 +66,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
     return hasil.toList();
   }
 
-  // Transaksi setelah disaring oleh pencarian dan bulan
   List<Transaksi> get _tersaring {
     final kata = _kata.trim().toLowerCase();
     return _daftar.where((t) {
@@ -222,7 +220,6 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
     );
   }
 
-  // Kolom pencarian dan pilihan bulan
   Widget _barisFilter(int jumlahTampil) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -280,6 +277,14 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
       appBar: AppBar(
         title: const Text('DompetKu'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.track_changes),
+            tooltip: 'Anggaran',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AnggaranScreen()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.file_download_outlined),
             tooltip: 'Ekspor CSV',

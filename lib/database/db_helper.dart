@@ -19,7 +19,7 @@ class DbHelper {
     final path = join(dbPath, namaFile);
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _buatTabel,
       onUpgrade: _migrasi,
     );
@@ -36,6 +36,16 @@ class DbHelper {
         jumlah INTEGER NOT NULL
       )
     ''');
+    await _buatTabelAnggaran(db);
+  }
+
+  Future _buatTabelAnggaran(Database db) async {
+    await db.execute('''
+      CREATE TABLE anggaran (
+        kategori TEXT PRIMARY KEY,
+        batas INTEGER NOT NULL
+      )
+    ''');
   }
 
   Future _migrasi(Database db, int versiLama, int versiBaru) async {
@@ -43,6 +53,9 @@ class DbHelper {
       await db.execute(
         "ALTER TABLE transaksi ADD COLUMN kategori TEXT NOT NULL DEFAULT 'Lainnya'",
       );
+    }
+    if (versiLama < 3) {
+      await _buatTabelAnggaran(db);
     }
   }
 
@@ -112,5 +125,30 @@ class DbHelper {
       GROUP BY kategori
       ORDER BY total DESC
     ''', [awal, akhir]);
+  }
+
+  // Semua anggaran: nama kategori -> batas bulanan
+  Future<Map<String, int>> semuaAnggaran() async {
+    final db = await database;
+    final hasil = await db.query('anggaran');
+    return {
+      for (final m in hasil) m['kategori'] as String: (m['batas'] as num).toInt(),
+    };
+  }
+
+  // Simpan atau perbarui batas anggaran satu kategori
+  Future<void> simpanAnggaran(String kategori, int batas) async {
+    final db = await database;
+    await db.insert(
+      'anggaran',
+      {'kategori': kategori, 'batas': batas},
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // Hapus anggaran satu kategori
+  Future<void> hapusAnggaran(String kategori) async {
+    final db = await database;
+    await db.delete('anggaran', where: 'kategori = ?', whereArgs: [kategori]);
   }
 }
