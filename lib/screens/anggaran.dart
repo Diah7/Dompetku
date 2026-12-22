@@ -95,6 +95,7 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
         await DbHelper.instance.simpanAnggaran(kategori, n);
       }
     }
+    ctrl.dispose();
     _muat();
   }
 
@@ -102,12 +103,13 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
     final batas = _batas[kategori];
     final terpakai = _terpakai[kategori] ?? 0;
     final warnaIkon = Tema.warnaKategori(kategori);
+    final gelap = Theme.of(context).brightness == Brightness.dark;
 
     Widget isi;
     if (batas == null) {
       isi = Text(
         'Belum diatur  •  terpakai ${_rupiah(terpakai)}',
-        style: const TextStyle(color: Colors.black54),
+        style: const TextStyle(color: Colors.grey),
       );
     } else {
       final rasio = terpakai / batas;
@@ -124,7 +126,7 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
             value: rasio > 1 ? 1 : rasio,
             minHeight: 8,
             borderRadius: BorderRadius.circular(8),
-            backgroundColor: Colors.black12,
+            backgroundColor: Colors.grey.withAlpha(60),
             color: warna,
           ),
           const SizedBox(height: 6),
@@ -141,7 +143,9 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
 
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: gelap
+          ? Theme.of(context).colorScheme.surfaceContainerHigh
+          : Colors.white,
       margin: const EdgeInsets.only(bottom: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
@@ -172,7 +176,7 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
                   ],
                 ),
               ),
-              const Icon(Icons.edit_outlined, size: 18, color: Colors.black38),
+              const Icon(Icons.edit_outlined, size: 18, color: Colors.grey),
             ],
           ),
         ),
@@ -195,7 +199,7 @@ class _AnggaranScreenState extends State<AnggaranScreen> {
           const SizedBox(height: 4),
           const Text(
             'Ketuk kategori untuk mengatur batas pengeluaran per bulan.',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 14),
           for (final k in kategoriPengeluaran) _kartuKategori(k),

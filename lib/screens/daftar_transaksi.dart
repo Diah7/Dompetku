@@ -231,7 +231,7 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
               hintText: 'Cari keterangan atau kategori',
               prefixIcon: const Icon(Icons.search),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: Theme.of(context).colorScheme.surface,
               contentPadding: const EdgeInsets.symmetric(vertical: 0),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
@@ -243,7 +243,7 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
             children: [
               Text(
                 '$jumlahTampil transaksi',
-                style: const TextStyle(color: Colors.black54),
+                style: const TextStyle(color: Colors.grey),
               ),
               const Spacer(),
               DropdownButton<String?>(
