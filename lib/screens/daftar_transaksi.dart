@@ -18,6 +18,13 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
   int _saldo = 0;
   int _masuk = 0;
   int _keluar = 0;
+  String _kata = '';
+  String? _bulanDipilih; // format 'tahun-bulan', null = semua bulan
+
+  static const _namaBulan = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
 
   @override
   void initState() {
@@ -37,7 +44,40 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
       _saldo = saldo;
       _masuk = rekap['masuk'] ?? 0;
       _keluar = rekap['keluar'] ?? 0;
+      // Kalau bulan yang dipilih sudah tidak punya transaksi, kembali ke semua
+      if (_bulanDipilih != null && !_daftarBulan.contains(_bulanDipilih)) {
+        _bulanDipilih = null;
+      }
     });
+  }
+
+  String _kunciBulan(DateTime t) => '${t.year}-${t.month}';
+
+  String _labelBulan(String kunci) {
+    final bagian = kunci.split('-');
+    return '${_namaBulan[int.parse(bagian[1]) - 1]} ${bagian[0]}';
+  }
+
+  // Bulan-bulan yang punya transaksi (terbaru di atas)
+  List<String> get _daftarBulan {
+    final hasil = <String>{};
+    for (final t in _daftar) {
+      hasil.add(_kunciBulan(t.tanggal));
+    }
+    return hasil.toList();
+  }
+
+  // Transaksi setelah disaring oleh pencarian dan bulan
+  List<Transaksi> get _tersaring {
+    final kata = _kata.trim().toLowerCase();
+    return _daftar.where((t) {
+      if (_bulanDipilih != null && _kunciBulan(t.tanggal) != _bulanDipilih) {
+        return false;
+      }
+      if (kata.isEmpty) return true;
+      return t.keterangan.toLowerCase().contains(kata) ||
+          t.kategori.toLowerCase().contains(kata);
+    }).toList();
   }
 
   Future<void> _bukaForm([Transaksi? t]) async {
@@ -182,9 +222,61 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
     );
   }
 
+  // Kolom pencarian dan pilihan bulan
+  Widget _barisFilter(int jumlahTampil) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      child: Column(
+        children: [
+          TextField(
+            onChanged: (v) => setState(() => _kata = v),
+            decoration: InputDecoration(
+              hintText: 'Cari keterangan atau kategori',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 0),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Text(
+                '$jumlahTampil transaksi',
+                style: const TextStyle(color: Colors.black54),
+              ),
+              const Spacer(),
+              DropdownButton<String?>(
+                value: _bulanDipilih,
+                underline: const SizedBox.shrink(),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('Semua bulan'),
+                  ),
+                  for (final b in _daftarBulan)
+                    DropdownMenuItem<String?>(
+                      value: b,
+                      child: Text(_labelBulan(b)),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _bulanDipilih = v),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tampil = _tersaring;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text('DompetKu'),
         actions: [
@@ -206,14 +298,21 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
       body: Column(
         children: [
           _kartuSaldo(),
+          _barisFilter(tampil.length),
           Expanded(
-            child: _daftar.isEmpty
-                ? const Center(child: Text('Belum ada transaksi'))
+            child: tampil.isEmpty
+                ? Center(
+                    child: Text(
+                      _daftar.isEmpty
+                          ? 'Belum ada transaksi'
+                          : 'Tidak ada transaksi yang cocok',
+                    ),
+                  )
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 90),
-                    itemCount: _daftar.length,
+                    itemCount: tampil.length,
                     itemBuilder: (context, index) {
-                      final t = _daftar[index];
+                      final t = tampil[index];
                       final masuk = t.jenis == 'pemasukan';
                       return Dismissible(
                         key: ValueKey(t.id),
@@ -227,13 +326,13 @@ class _DaftarTransaksiScreenState extends State<DaftarTransaksiScreen> {
                         confirmDismiss: (_) => _konfirmasiHapus(t),
                         onDismissed: (_) => _hapus(t),
                         child: ListTile(
-                        leading: CircleAvatar(
-                        backgroundColor:
-                        Tema.warnaKategori(t.kategori).withAlpha(40),
-                         child: Icon(
-                          Tema.ikonKategori(t.kategori),
-                          color: Tema.warnaKategori(t.kategori),
-                          size: 22,
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                Tema.warnaKategori(t.kategori).withAlpha(40),
+                            child: Icon(
+                              Tema.ikonKategori(t.kategori),
+                              color: Tema.warnaKategori(t.kategori),
+                              size: 22,
                             ),
                           ),
                           title: Text(t.keterangan),
