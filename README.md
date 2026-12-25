@@ -16,20 +16,16 @@ Unduh APK terbaru di halaman [Releases](https://github.com/Diah7/Dompetku/releas
 
 ## Fitur
 
-**Versi 1 (selesai)**
 - Tambah, lihat, ubah, dan hapus transaksi
-- Total saldo otomatis (pemasukan dikurangi pengeluaran)
+- Total saldo otomatis dan ringkasan bulan berjalan
+- Kategori dengan ikon dan warna sendiri
+- Pencarian transaksi dan filter per bulan
+- Rekap bulanan dengan grafik lingkaran pengeluaran per kategori
+- Anggaran per kategori dengan bilah peringatan
+- Ekspor CSV yang bisa dibuka di Excel
+- Pemisah ribuan otomatis saat mengetik jumlah
+- Mode terang dan gelap mengikuti pengaturan HP
 - Data tersimpan permanen di perangkat (SQLite)
-
-**Versi 2 (selesai)**
-- Kategori untuk setiap transaksi
-- Rekap bulanan: pemasukan, pengeluaran, selisih, dan pengeluaran per kategori
-
-**Versi 3 (selesai)**
-- Grafik lingkaran pengeluaran per kategori
-
-**Versi 4 (selesai)**
-- Ekspor transaksi ke CSV yang bisa dibuka di Excel dan dibagikan lewat WhatsApp, email, atau Drive
 
 ## Teknologi
 
@@ -37,6 +33,7 @@ Unduh APK terbaru di halaman [Releases](https://github.com/Diah7/Dompetku/releas
 - SQLite (paket `sqflite`)
 - Grafik (paket `fl_chart`)
 - Ekspor dan berbagi file (paket `share_plus` dan `path_provider`)
+- Tes otomatis (`flutter test`)
 
 ## Cara menjalankan
 
